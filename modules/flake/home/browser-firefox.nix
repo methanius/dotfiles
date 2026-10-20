@@ -1,4 +1,7 @@
-# Firefox — workstation-user role contribution.
+# Firefox — browser role contribution.
+#
+# Kept out of workstation-user so the standalone HM hosts (WSL, hdave) don't
+# get it; only NixOS hosts import the browser role (see hosts/nixos.nix).
 #
 # Adds Firefox with a declarative default profile and four extensions sourced
 # from the NUR `rycee.firefox-addons` set (the canonical Nix-packaged Firefox
@@ -22,7 +25,7 @@
 # xdg.mimeApps so sway/portal hand-offs route here.
 { inputs, ... }:
 {
-  flake.modules.homeManager.workstation-user =
+  flake.modules.homeManager.browser =
     { pkgs, ... }:
     let
       addons = inputs.nur.legacyPackages.${pkgs.stdenv.hostPlatform.system}.repos.rycee.firefox-addons;

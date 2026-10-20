@@ -15,6 +15,7 @@ let
   # `config.flake.*` from inside a NixOS module (different scope).
   hmBase = config.flake.modules.homeManager.base;
   hmWorkstationUser = config.flake.modules.homeManager.workstation-user;
+  hmBrowser = config.flake.modules.homeManager.browser;
 in
 {
   flake.nixosConfigurations.nixos = withSystem "x86_64-linux" (
@@ -32,7 +33,7 @@ in
         config.flake.modules.nixos.host-nixos
 
         # Home-Manager as a NixOS module, attaching the user's HM role bundle
-        # (base + workstation-user) and forwarding the shared `my.*` transport
+        # (base + workstation-user + browser) and forwarding the shared `my.*` transport
         # options from NixOS scope into HM scope.
         inputs.home-manager.nixosModules.home-manager
         (
@@ -45,6 +46,7 @@ in
               users.${config.my.user.name}.imports = [
                 hmBase
                 hmWorkstationUser
+                hmBrowser
                 {
                   my.repoPath = config.my.repoPath;
                   my.editor.neovim.extraRuntimePackages = config.my.editor.neovim.extraRuntimePackages;

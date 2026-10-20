@@ -30,6 +30,8 @@
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
         inputs.flake-parts.flakeModules.modules
+        # Declares flake.homeConfigurations so several host modules can merge into it.
+        inputs.home-manager.flakeModules.home-manager
         (inputs.import-tree ./modules/flake)
       ];
     };

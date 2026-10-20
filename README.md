@@ -130,7 +130,8 @@ What this costs:
 │   │   │   ├── desktop-swaylock.nix#  → workstation-user
 │   │   │   ├── desktop-swayidle.nix#  → workstation-user
 │   │   │   ├── desktop-wallpaper.nix # → workstation-user
-│   │   │   └── host-wsl.nix        #  → host-wsl (per-host bits)
+│   │   │   ├── host-wsl.nix        #  → host-wsl (per-host bits)
+│   │   │   └── host-hdave.nix      #  → host-hdave (per-host bits)
 │   │   ├── nixos/                  # contributions to flake.modules.nixos.*
 │   │   │   ├── base.nix            #  → base role (nix.settings, user, ...)
 │   │   │   ├── options.nix         #  → base role (my.user.name, etc.)
@@ -139,6 +140,7 @@ What this costs:
 │   │   │   └── host-nixos.nix      #  → host-nixos (hostname, locale, packages, ...)
 │   │   └── hosts/
 │   │       ├── wsl.nix             # builds homeConfigurations."clausormann@wsl"
+│   │       ├── hdave.nix           # builds homeConfigurations."cln@hdave"
 │   │       └── nixos.nix           # builds nixosConfigurations.nixos (+HM submodule)
 │   └── nixos/
 │       └── _hardware-configurations/
@@ -167,6 +169,7 @@ What this costs:
 | `homeManager` | `base`             | Every HM config (WSL, NixOS HM submodule)                   |
 | `homeManager` | `workstation-user` | Hosts that want a graphical desktop (WSL today, NixOS today)|
 | `homeManager` | `host-wsl`         | The WSL host only                                           |
+| `homeManager` | `host-hdave`       | The hdave host only (same setup as WSL, user `cln`)         |
 | `nixos`       | `base`             | Every NixOS host                                            |
 | `nixos`       | `workstation`      | NixOS hosts that want sway (the home machine today)         |
 | `nixos`       | `server`           | Placeholder; future Pi/Optiplex                             |
@@ -266,6 +269,9 @@ home-manager build --flake ".#clausormann@wsl"
 
 # Build + activate:
 home-manager switch --flake ".#clausormann@wsl"
+
+# hdave (same setup, user cln):
+home-manager switch --flake ".#cln@hdave"
 
 # Verify (no Nix activation, just eval):
 nix flake check

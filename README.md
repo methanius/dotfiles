@@ -121,6 +121,7 @@ What this costs:
 │   │   │   ├── programs.nix        #  → base role (fzf/atuin/eza/yazi/zoxide/...)
 │   │   │   ├── editor-neovim.nix   #  → workstation-user (also adds nightly overlay)
 │   │   │   ├── browser-firefox.nix #  → browser (NUR addons; NixOS hosts only)
+│   │   │   ├── keyring.nix         #  → keyring (gnome-keyring/libsecret; WSL/hdave only)
 │   │   │   ├── terminal-ghostty.nix#  → workstation-user
 │   │   │   ├── terminal-wezterm.nix#  → workstation-user
 │   │   │   ├── terminal-alacritty.nix # → workstation-user
@@ -169,6 +170,7 @@ What this costs:
 | `homeManager` | `base`             | Every HM config (WSL, NixOS HM submodule)                   |
 | `homeManager` | `workstation-user` | Hosts that want a graphical desktop (WSL today, NixOS today)|
 | `homeManager` | `browser`          | NixOS hosts only (Firefox; not WSL/hdave)                   |
+| `homeManager` | `keyring`          | Standalone HM hosts only (WSL, hdave; gnome-keyring)        |
 | `homeManager` | `host-wsl`         | The WSL host only                                           |
 | `homeManager` | `host-hdave`       | The hdave host only (same setup as WSL, user `cln`)         |
 | `nixos`       | `base`             | Every NixOS host                                            |

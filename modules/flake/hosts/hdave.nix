@@ -2,7 +2,7 @@
 #
 # Single source of truth for "who runs HM on hdave". The actual content lives
 # in role/host modules under flake.modules.homeManager.{base,
-# workstation-user, host-hdave} and is composed here.
+# workstation-user, keyring, host-hdave} and is composed here.
 {
   config,
   inputs,
@@ -17,6 +17,7 @@
       modules = [
         config.flake.modules.homeManager.base
         config.flake.modules.homeManager.workstation-user
+        config.flake.modules.homeManager.keyring
         config.flake.modules.homeManager.host-hdave
       ];
     }

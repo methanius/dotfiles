@@ -4,17 +4,18 @@
 # Host keys: ssh-keyscan -t ed25519 <host> | ssh-to-age
 keys:
   - &cln age1mtckmfzh3zk2uzwvl33fr9282z7hxmmg8l7xycqv3tm60llqmgksxu7ymk
-  # - &optiplex age1...   (add after the optiplex's first switch)
+  - &optiplex age168zcjddwahua6deh0hhdy30mv09kwcddme9knmvd57xsre7e3s2qlx2v9f
   # rpi: Debian (not NixOS), SSH host key. Decrypt there as root with
   #   SOPS_AGE_SSH_PRIVATE_KEY_FILE=/etc/ssh/ssh_host_ed25519_key sops decrypt secrets/rpi.yaml
   - &rpi age1m2njkw7l8cge8azd8202zysk3xyhvaxecsnd5e709llzfhv3syxqumlm6w
 
 creation_rules:
-  # Per-host files: you + that host. Add the host's key when it exists.
+  # Per-host files: you + that host.
   - path_regex: ^secrets/optiplex\.yaml$
     key_groups:
       - age:
           - *cln
+          - *optiplex
   - path_regex: ^secrets/rpi\.yaml$
     key_groups:
       - age:

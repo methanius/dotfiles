@@ -5,6 +5,9 @@
 keys:
   - &cln age1mtckmfzh3zk2uzwvl33fr9282z7hxmmg8l7xycqv3tm60llqmgksxu7ymk
   # - &optiplex age1...   (add after the optiplex's first switch)
+  # rpi: Debian (not NixOS), SSH host key. Decrypt there as root with
+  #   SOPS_AGE_SSH_PRIVATE_KEY_FILE=/etc/ssh/ssh_host_ed25519_key sops decrypt secrets/rpi.yaml
+  - &rpi age1m2njkw7l8cge8azd8202zysk3xyhvaxecsnd5e709llzfhv3syxqumlm6w
 
 creation_rules:
   # Per-host files: you + that host. Add the host's key when it exists.
@@ -12,6 +15,11 @@ creation_rules:
     key_groups:
       - age:
           - *cln
+  - path_regex: ^secrets/rpi\.yaml$
+    key_groups:
+      - age:
+          - *cln
+          - *rpi
   # Everything else under secrets/: only you (HM on WSL/laptops).
   - path_regex: ^secrets/.*\.yaml$
     key_groups:

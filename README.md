@@ -123,7 +123,7 @@ What this costs:
 │   │   │   ├── browser-firefox.nix #  → browser (NUR addons; NixOS hosts only)
 │   │   │   ├── keyring.nix         #  → keyring (gnome-keyring/libsecret; WSL/hdave only)
 │   │   │   ├── terminal-ghostty.nix#  → workstation-user
-│   │   │   ├── terminal-wezterm.nix#  → workstation-user
+│   │   │   ├── terminal-wezterm.nix#  → host-wsl
 │   │   │   ├── terminal-alacritty.nix # → workstation-user
 │   │   │   ├── desktop-sway.nix    #  → workstation-user
 │   │   │   ├── desktop-waybar.nix  #  → workstation-user

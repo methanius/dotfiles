@@ -95,6 +95,22 @@
         "type": "github"
       }
     },
+    "manga-scrapers": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796805557,
+        "narHash": "sha256-WXfZZh/rkqRhLuVObEg9ppU8DQczsZryAnIYmrg1s0A=",
+        "ref": "refs/heads/main",
+        "rev": "df4845f72a6ffaa79ede0b4b974bf63fe4a7b381",
+        "revCount": 9,
+        "type": "git",
+        "url": "ssh://git@github.com/methanius/manga-scrapers.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/methanius/manga-scrapers.git"
+      }
+    },
     "neovim-nightly-overlay": {
       "inputs": {
         "flake-parts": "flake-parts_2",
@@ -190,6 +206,7 @@
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
+        "manga-scrapers": "manga-scrapers",
         "neovim-nightly-overlay": "neovim-nightly-overlay",
         "nixpkgs": "nixpkgs",
         "nur": "nur",

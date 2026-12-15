@@ -17,6 +17,11 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Private repo: the machine that evaluates the flake needs a GitHub SSH key.
+    manga-scrapers = {
+      url = "git+ssh://git@github.com/methanius/manga-scrapers.git";
+      flake = false;
+    };
     nur = {
       url = "github:nix-community/NUR";
       inputs.nixpkgs.follows = "nixpkgs";

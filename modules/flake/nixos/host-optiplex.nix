@@ -86,6 +86,10 @@
         bash-language-server
       ];
 
+      # Migration from the rpi: bring the stack up without Cloudflare traffic,
+      # copy the data over, then flip this on. See nixos/home-lab.nix.
+      my.homeLab.tunnel.enable = false;
+
       # Installed from the NixOS 26.11 ISO.
       system.stateVersion = "26.11";
     };

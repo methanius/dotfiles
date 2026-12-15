@@ -29,6 +29,9 @@ in
           config.flake.modules.nixos.base
           config.flake.modules.nixos.server
           config.flake.modules.nixos.host-optiplex
+          # Services that move between optiplex and rpi: move these two lines.
+          config.flake.modules.nixos.home-lab
+          config.flake.modules.nixos.manga-scrapers
 
           inputs.home-manager.nixosModules.home-manager
           (

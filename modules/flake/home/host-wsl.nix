@@ -5,7 +5,7 @@
 # Azure DevOps package feeds.
 #
 # Pairs with modules/flake/hosts/wsl.nix which builds the actual
-# homeConfiguration entry from base + workstation-user + this host module.
+# homeConfiguration entry from base + editor + keyring + this host module.
 {
   flake.modules.homeManager.host-wsl =
     { pkgs, ... }:

@@ -1,15 +1,22 @@
-# Neovim — workstation-user role contribution.
+# Neovim — `editor` role, also pulled into workstation-user.
+#
+# Lives in its own role so headless hosts (optiplex) get the editor without
+# the desktop bits of workstation-user.
 #
 # Also contributes the neovim-nightly overlay to `flake.dendritic.overlays`
 # (option α) so the workstation-user toolchain pulls in nightly nvim without
 # having to enumerate overlays in a separate file.
-{ inputs, ... }:
+{ inputs, config, ... }:
 {
   flake.dendritic.overlays = [
     inputs.neovim-nightly-overlay.overlays.default
   ];
 
-  flake.modules.homeManager.workstation-user =
+  flake.modules.homeManager.workstation-user.imports = [
+    config.flake.modules.homeManager.editor
+  ];
+
+  flake.modules.homeManager.editor =
     {
       pkgs,
       config,

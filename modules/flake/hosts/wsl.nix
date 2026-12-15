@@ -2,7 +2,7 @@
 #
 # Single source of truth for "who runs HM on WSL". The actual content lives
 # in role/host modules under flake.modules.homeManager.{base,
-# workstation-user, keyring, host-wsl} and is composed here.
+# editor, keyring, host-wsl} and is composed here.
 {
   config,
   inputs,
@@ -16,7 +16,7 @@
       inherit pkgs;
       modules = [
         config.flake.modules.homeManager.base
-        config.flake.modules.homeManager.workstation-user
+        config.flake.modules.homeManager.editor
         config.flake.modules.homeManager.keyring
         config.flake.modules.homeManager.host-wsl
       ];

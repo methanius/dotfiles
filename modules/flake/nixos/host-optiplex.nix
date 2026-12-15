@@ -1,0 +1,81 @@
+# NixOS host: optiplex (Dell Optiplex, headless home-lab compute node).
+#
+# Hardware specifics live in
+# modules/nixos/_hardware-configurations/optiplex.nix, copied from the
+# machine's /etc/nixos/hardware-configuration.nix after the first install.
+# Until that file exists, hosts/optiplex.nix doesn't define the host at all,
+# so `nix flake check` stays green.
+{
+  flake.modules.nixos.host-optiplex =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      imports = [ ../../nixos/_hardware-configurations/optiplex.nix ];
+
+      networking.hostName = "optiplex";
+
+      boot.loader.systemd-boot.enable = true;
+      boot.loader.efi.canTouchEfiVariables = true;
+
+      networking.networkmanager.enable = true;
+
+      time.timeZone = "Europe/Copenhagen";
+      i18n.defaultLocale = "en_GB.UTF-8";
+      i18n.extraLocaleSettings = {
+        LC_ADDRESS = "da_DK.UTF-8";
+        LC_IDENTIFICATION = "da_DK.UTF-8";
+        LC_MEASUREMENT = "da_DK.UTF-8";
+        LC_MONETARY = "da_DK.UTF-8";
+        LC_NAME = "da_DK.UTF-8";
+        LC_NUMERIC = "da_DK.UTF-8";
+        LC_PAPER = "da_DK.UTF-8";
+        LC_TELEPHONE = "da_DK.UTF-8";
+        LC_TIME = "da_DK.UTF-8";
+      };
+      console.keyMap = "dk-latin1";
+
+      # Headless: manage over SSH with keys only.
+      services.openssh = {
+        enable = true;
+        settings = {
+          PasswordAuthentication = false;
+          KbdInteractiveAuthentication = false;
+          PermitRootLogin = "no";
+        };
+      };
+      users.users.${config.my.user.name}.openssh.authorizedKeys.keys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH0fU7E/ZwcPfTm5uER8W3rR0HzPXSoDQOW17E+v+Tpf clausormann@wsl"
+      ];
+
+      environment.systemPackages = with pkgs; [
+        git
+        jujutsu
+        gnumake
+      ];
+
+      my.user.name = "normann";
+      my.repoPath = "/home/normann/dotfiles";
+      my.atuin.syncServer = "http://atuin.wibrand.dev";
+
+      # Toolchains for nvim plugin builds (treesitter via gcc, blink.cmp via
+      # cargo), forwarded into HM scope by modules/flake/hosts/optiplex.nix.
+      my.editor.neovim.extraRuntimePackages = with pkgs; [
+        gcc
+        cargo
+        rustc
+        nodejs
+        gnumake
+        shellcheck
+        clang-tools
+        lua-language-server
+        bash-language-server
+      ];
+
+      # Installed from the NixOS 26.11 ISO.
+      system.stateVersion = "26.11";
+    };
+}

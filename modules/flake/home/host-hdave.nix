@@ -5,7 +5,7 @@
 # repo path.
 #
 # Pairs with modules/flake/hosts/hdave.nix which builds the actual
-# homeConfiguration entry from base + workstation-user + this host module.
+# homeConfiguration entry from base + editor + keyring + this host module.
 {
   flake.modules.homeManager.host-hdave =
     { pkgs, ... }:

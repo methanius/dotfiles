@@ -36,7 +36,7 @@
         LC_TELEPHONE = "da_DK.UTF-8";
         LC_TIME = "da_DK.UTF-8";
       };
-      console.keyMap = "dk-latin1";
+      console.keyMap = "us";
 
       # Swap: compressed RAM first (zram gets higher priority by default), and a
       # disk swapfile as a last resort for cold pages. Size in MiB; NixOS

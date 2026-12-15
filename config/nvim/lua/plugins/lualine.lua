@@ -5,20 +5,6 @@ return {
     dependencies = {},
     config = true,
     opts = function()
-      local clients_lsp = function()
-        local bufnr = vim.api.nvim_get_current_buf()
-        local clients = vim.lsp.get_clients({ bufnr = bufnr })
-        if clients == nil then
-          return ""
-        end
-        local c = {}
-        for _, client in pairs(clients) do
-          table.insert(c, client.name)
-        end
-        return "\u{f085} " .. table.concat(c, "|")
-      end
-
-
       return {
         options = {
           icons_enabled = true,
@@ -32,7 +18,6 @@ return {
           always_divide_middle = true,
           globalstatus = true,
           refresh = {
-            statusline = 1000,
             tabline = 1000,
             winbar = 1000,
           },
@@ -62,7 +47,7 @@ return {
             { "filetype" },
           },
           lualine_y = {},
-          lualine_z = { clients_lsp },
+          lualine_z = { 'lsp_status' },
         },
         inactive_sections = {
           lualine_a = {},
@@ -75,7 +60,7 @@ return {
         tabline = {},
         winbar = {},
         inactive_winbar = {},
-        extensions = { "lazy", "oil", "fugitive", "quickfix"},
+        extensions = { "lazy", "oil", "fugitive", "quickfix" },
       }
     end,
   },

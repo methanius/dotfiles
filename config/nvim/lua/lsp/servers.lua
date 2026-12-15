@@ -16,6 +16,7 @@ end
 local M = {
   bashls = {},
   clangd = {},
+  gopls = {},
   lua_ls = {
     settings = {
       Lua = {

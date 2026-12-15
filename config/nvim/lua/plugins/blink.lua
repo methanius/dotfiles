@@ -1,16 +1,9 @@
 return {
   "saghen/blink.cmp",
   event = { "InsertEnter", "CmdlineEnter" },
-  build = function()
-    -- build the fuzzy matcher, wait up to 60 seconds
-    -- you can use `gb` in `:Lazy` to rebuild the plugin as needed
-    require('blink.cmp').build():on_resolve(
-      function()
-        vim.notify("Installed Rust based blink fuzzy finder", vim.log.levels.INFO)
-        require('blink.cmp.fuzzy').set_implementation('rust')
-        vim.notify("Switched Blink to Rust based fuzzy finder", vim.log.levels.INFO)
-      end):pwait()
-  end,
+  -- build the fuzzy matcher, wait up to 60 seconds
+  -- you can use `gb` in `:Lazy` to rebuild the plugin as needed
+  build = function() require('blink.cmp').build():pwait() end,
   dependencies = {
     { "L3MON4D3/LuaSnip", version = "v2.*" },
     "folke/lazydev.nvim",

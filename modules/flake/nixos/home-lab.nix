@@ -213,9 +213,10 @@
 
         systemd.tmpfiles.rules = [
           "d ${cfg.dataDir} 0750 root root -"
-          "d ${cfg.dataDir}/postgres 0700 root root -"
+          # The images drop root: postgres runs as 999, atuin as 1000.
+          "d ${cfg.dataDir}/postgres 0700 999 999 -"
           "d ${cfg.dataDir}/ntfy 0750 root root -"
-          "d ${cfg.dataDir}/atuin-config 0755 root root -"
+          "d ${cfg.dataDir}/atuin-config 0755 1000 1000 -"
         ];
 
         virtualisation.oci-containers.containers = containers;

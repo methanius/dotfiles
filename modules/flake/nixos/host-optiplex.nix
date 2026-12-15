@@ -38,6 +38,17 @@
       };
       console.keyMap = "dk-latin1";
 
+      # Swap: compressed RAM first (zram gets higher priority by default), and a
+      # disk swapfile as a last resort for cold pages. Size in MiB; NixOS
+      # creates the file. No swap partition, so both can change on rebuild.
+      zramSwap.enable = true;
+      swapDevices = [
+        {
+          device = "/var/lib/swapfile";
+          size = 8192;
+        }
+      ];
+
       # Headless: manage over SSH with keys only.
       services.openssh = {
         enable = true;

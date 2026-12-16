@@ -4,7 +4,27 @@
 # A host opts into a graphical desktop by importing both modules.
 {
   flake.modules.nixos.workstation =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
+    let
+      # GDM >= 49 spawns a session's Exec= directly with its own minimal PATH
+      # (no login shell), so plain `Exec=sway` is not found ("Unable to run
+      # session"). Start sway through the user's login shell instead, as GDM
+      # used to: full PATH, /etc/profile and Home Manager session variables.
+      swayLoginShell = pkgs.writeShellScript "sway-login-shell" ''
+        shell=$(${pkgs.getent}/bin/getent passwd "$(${pkgs.coreutils}/bin/id -un)" | ${pkgs.coreutils}/bin/cut -d: -f7)
+        exec "$shell" -l -c 'exec sway'
+      '';
+      swayLoginSession =
+        (pkgs.writeTextDir "share/wayland-sessions/sway-login.desktop" ''
+          [Desktop Entry]
+          Name=Sway (login shell)
+          Comment=Sway, started through the login shell
+          Exec=${swayLoginShell}
+          Type=Application
+          DesktopNames=sway
+        '').overrideAttrs
+          { passthru.providedSessions = [ "sway-login" ]; };
+    in
     {
       # Sway (Wayland) — system-side enable. The user-side config (keybinds,
       # waybar, swaylock, swayidle, wallpaper rotation) lives in
@@ -32,6 +52,8 @@
       # GDM (Wayland greeter) — keeps the existing login flow; sway shows up as
       # a session option automatically once programs.sway.enable is set above.
       services.displayManager.gdm.enable = true;
+      services.displayManager.sessionPackages = [ swayLoginSession ];
+      services.displayManager.defaultSession = "sway-login";
 
       # Audio (pipewire). Disable pulseaudio so pipewire's pulse compat is the
       # only PA server.

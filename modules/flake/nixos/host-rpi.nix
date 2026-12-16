@@ -36,7 +36,12 @@
         "usb_storage"
         "uas"
       ];
-      boot.kernelParams = [ "cfg80211.ieee80211_regdom=DK" ];
+      boot.kernelParams = [
+        "cfg80211.ieee80211_regdom=DK"
+        # The SSD's USB-SATA enclosure (A-DATA 125f:0583) drops writes under UAS
+        # on the Pi 4 (device resets, corrupted blocks): use plain usb-storage.
+        "usb-storage.quirks=125f:0583:u"
+      ];
       # The installer profile behind the SD image wants ZFS; this kernel doesn't need it.
       boot.supportedFilesystems.zfs = lib.mkForce false;
 

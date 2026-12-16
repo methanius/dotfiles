@@ -4,6 +4,9 @@
 # Host keys: ssh-keyscan -t ed25519 <host> | ssh-to-age
 keys:
   - &cln age1mtckmfzh3zk2uzwvl33fr9282z7hxmmg8l7xycqv3tm60llqmgksxu7ymk
+  # Home NixOS laptop ("nixos", user normann): personal key in
+  # ~/.config/sops/age/keys.txt there, post-quantum (age >= 1.3, sops >= 3.13).
+  - &laptop age1pq16jcfjlx99k9n0fste9eytlr8d3ycgj7sevrp0n44ngkxyj4zq8muxjfpfw6l30mlzee6fnzfq22zfcer0yjkqn0tc449dxf062n6xg85dd6r4g837se0ul9mt0tq70lpg5yy5uqeg3sdz4a6l3t6yjfcznsxy8vgjy8kje3ann9pqfefy8efd24ug8za947zanvxnl8z856u4y8aqff5h542nvajsll9e5ezclns8p7fpqed7xd67ru2np0r2cnqxavt5xf6su4pv3up95ngczsvkfmzhg5gzczuwnt9rccf3r6ysvw5dfzvsjwq5phpcsgr8q7h66dmrwmnzcpu6y06jhftkp73eqzl8csxyxnct5jydq0qs3n8cjvjk7jvj4u4g4rv5kq289f4chph06ra37qu7z8p07wgguw2gj339psdwlxte85qvky9wcgukjygx9rlggfqmcczhe7dcwlagxj2ldn9vmyn4py6c0sq826vkmrxn9sfxsjny8pkq02cenyuu4e2cj5k04dcdl684jtxntuetfxzpauy0qm4n87s27fvedsll0rwft98f7qm3dump6u58q0nq3kn5ygqzuqm379u0dk35dzsq4gwgyynjzdjvnac3n5k3ykxtghj4vfrurqms5tn9xllcvsv2ehmc4vx8p7xz9qtqvr38ws9xs4rfc90khp8xk9ksj5lj6l5wf00sf35en64qq4j8zlgqy4r0j2z6fe6w3jz8j2k00wp9nfm635uq3zqu4n4dgjcd978jnkmtzj6pdnls7n80antwl4trvw5y397yd3u8gefl65ssjf2n0rhy47k8dyp6adx2shrg5jcvj70qdc8jpvh4r3nzznsdfya0q2kuskasfx0sp2589a82wvmk968adkdmd662qd25zu2klyzj93n9fe89vflk0wggqhpkk6vy4amzkjjgwfun8kxfkgg23fcqs6ukjh5ha3ywaq6fqv55ypdnq2xgrrg3czezfvc6u59s0rcqzyt7eqk3rz3t3rplhufzuagvv633qy6926mrjqqjspntmte2d9l2zztee63utz29ggze9e2zj5u6f4yn7uezasfmmafcgz6tgeqfduv4cprvag5mld9vms3wkl92jrzn7y702vngf5x883fwzu35q0zz5jgxz64kj3mnz4nrnc7sjds9usaeayp8vjssltfgmgh2qj5vwm5cv5mum2vzyg0vyvnwzu3zq23amfj40zk8kqug5cgvgs9nx5ssgtke40un8w8558qwkhrlcevmmpu0ez4gewt8j5p26c4dpj9g56x4qn5jsdz0gq2s0yngxjm724yv2nk54g5jsen5xjjvjq9gny3lhhpp5skymmnup3lq9v0rjnflw46naxsn3rjsq7ddp6ecx95z6dmwt369326g5jf9gya7q4rwhg5q2vxprxh0ymc8w3d36rcmz4v0yh0s4dvrwqglpmff45ykuahjvnfpvs4exphcj3gprjfv46ztn3fy9duyw3swxuk47a3ktrptek82gz4r2hhazpx06jvud9h05pypq97hduzt7nxc5g4azl2sk80wh6n0dhwscr2sxyg34uhk4lpzqz680xecxaqhm3hfqx5shdu2cssm9wlfaspqq5nr5gg00pt2j9srdx2cv4gms53xre3jdz6565nsdnx02ccuvqrh769c7cdcm28wcs7nyu8kxgvrt5sftctk26j5ywh6gceu5nf204cgt88yjx4uy8t7xqa6k9qp2jcpz2ht32grwfvfdxqzf5cngrrr09vv9ef524kk5e849wpcews80muvx3yqkd3z7dq29d4kgjxe6ey06wgmkghue0mx6deelamfse32gxw0ah93qtev8csqzmf5gt37pfrg3dcmm2krldeym99l9dsqwxptpht3ks8fqttsk4s
   - &optiplex age168zcjddwahua6deh0hhdy30mv09kwcddme9knmvd57xsre7e3s2qlx2v9f
   # rpi: Debian (not NixOS), SSH host key. Decrypt there as root with
   #   SOPS_AGE_SSH_PRIVATE_KEY_FILE=/etc/ssh/ssh_host_ed25519_key sops decrypt secrets/rpi.yaml
@@ -15,11 +18,13 @@ creation_rules:
     key_groups:
       - age:
           - *cln
+          - *laptop
           - *optiplex
   - path_regex: ^secrets/rpi\.yaml$
     key_groups:
       - age:
           - *cln
+          - *laptop
           - *rpi
   # Shared home-lab services (compose stack + manga scrapers): every host
   # that may run them, so moving the role between hosts needs no re-encrypt.
@@ -30,6 +35,7 @@ creation_rules:
     key_groups:
       - age:
           - *cln
+          - *laptop
           - *optiplex
           - *rpi
   # Everything else under secrets/: only you (HM on WSL/laptops).
@@ -37,3 +43,4 @@ creation_rules:
     key_groups:
       - age:
           - *cln
+          - *laptop

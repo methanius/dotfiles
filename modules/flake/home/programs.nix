@@ -17,6 +17,11 @@
         pkgs.gnuplot
       ];
 
+      # atuin 18.26+ looks in ~/.atuin first and writes a stock config.toml
+      # there on first run, which then shadows the one below (no sync_address,
+      # so it syncs to Atuin's own server). Pin it to the config written here.
+      home.sessionVariables.ATUIN_CONFIG_DIR = "${config.xdg.configHome}/atuin";
+
       programs = {
         fzf = {
           enable = true;

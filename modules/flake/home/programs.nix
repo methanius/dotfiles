@@ -41,7 +41,6 @@
           settings = {
             auto_sync = true;
             enter_accept = true;
-            sync.records = true;
             ai.enabled = false;
           }
           // lib.optionalAttrs (config.my.atuin.syncServer != null) {

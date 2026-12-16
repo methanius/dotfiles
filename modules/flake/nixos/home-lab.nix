@@ -8,9 +8,10 @@
 # Every home-lab host imports this module and sets `my.homeLab.node`; the
 # `placement` table below decides which host runs which part. The hosts are
 # joined by a direct ethernet cable (`links` below): each web service is
-# published on its host's cable address only, and traefik, wherever it runs,
-# reaches every service there. So traffic between the parts never crosses the
-# LAN or the internet, and nothing but traefik is exposed.
+# published on its host's cable address only, where traefik reaches it from
+# the other host (on its own host, traefik uses the docker network). So
+# traffic between the parts never crosses the LAN or the internet, and
+# nothing but traefik is exposed.
 #
 # The tunnel's ingress rules live in the Cloudflare dashboard and point at
 # http://traefik, so traefik keeps that name on its host's docker network.
@@ -85,7 +86,17 @@ in
       # Publish a web service on this host's cable address only.
       publish = name: [ "${address}:${toString web.${name}.port}:${toString web.${name}.containerPort}" ];
 
-      # traefik's routes: every web service, at its host's cable address.
+      # Where traefik finds a web service: on its own host by network alias
+      # (a container can't reach its host's published ports through the host
+      # firewall), on the other host at that host's cable address.
+      upstream =
+        name: w:
+        if here name then
+          "http://${name}:${toString w.containerPort}"
+        else
+          "http://${links.${placement.${name}}}:${toString w.port}";
+
+      # traefik's routes: every web service.
       traefikRoutes = pkgs.writeText "traefik-home-lab.yml" (
         builtins.toJSON {
           http = {
@@ -95,7 +106,7 @@ in
               service = name;
             }) web;
             services = lib.mapAttrs (name: w: {
-              loadBalancer.servers = [ { url = "http://${links.${placement.${name}}}:${toString w.port}"; } ];
+              loadBalancer.servers = [ { url = upstream name w; } ];
             }) web;
           };
         }

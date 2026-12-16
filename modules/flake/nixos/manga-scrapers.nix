@@ -20,6 +20,9 @@
         version = "0.1.0";
         src = inputs.manga-scrapers;
         cargoLock.lockFile = "${inputs.manga-scrapers}/Cargo.lock";
+        # rusqlite links the system libsqlite3.
+        nativeBuildInputs = [ final.pkg-config ];
+        buildInputs = [ final.sqlite ];
         meta.mainProgram = "fanfox-rss-scraper";
       };
     })

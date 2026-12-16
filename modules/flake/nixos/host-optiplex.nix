@@ -60,6 +60,7 @@
       };
       users.users.${config.my.user.name}.openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH0fU7E/ZwcPfTm5uER8W3rR0HzPXSoDQOW17E+v+Tpf clausormann@wsl"
+        "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDCGwLaXZvF5v1kicqYbgblXhp5fqowe1B8BY/DWHnPCotrEtLqOf8Auw7aRZdD9Ds0sYDoc7s5rNorOX9qwnb1Nuw2/3g94pMTTwiA/W5RkbPK2aetXOu0YKWGoCp3PIaoVsq2l07GqkQOBaLPvswPWIljewwGoOqVKg1EhqDpy/OHgn0JHhI/jJe4DOlJ2J/79SBixEKFIUE38XVBhSM2Rm8nxPbHwks3uzP79eO40J9vNWzks7zXgHqAW21fYcEyrRNkSG2NfP2OtIZsj/uZBVTWRY4vH+ZwXqg3D3msJTNKBIa05wgFvIRynNWClgVgXX9oBE7HWedLRA54uSiQw0G4DFME8mTJ+Xqghmq2GKqrt/H5do2Lv+uqzpJPrweetst4N96+bpXZcxIIm4aKEnpnaqy2NDb0Ee+uno9Cn+gbNT9Iqce2ZSK82R8RsMRyFDyVOA/DulUEr8vgEEtbRnGdNaG4QD9GSKWxM6YBAmXmeWYOZXZ0GbCizCBO1lc= normann@normann-laptop"
       ];
 
       environment.systemPackages = with pkgs; [

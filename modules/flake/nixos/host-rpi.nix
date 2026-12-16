@@ -126,8 +126,6 @@
       my.homeLab = {
         node = "rpi";
         link.interface = "end0"; # direct cable to the optiplex
-        # Off until the cutover from the optiplex (started by hand then).
-        tunnel.enable = false;
       };
 
       my.user.name = "claus";

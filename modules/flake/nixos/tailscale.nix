@@ -1,12 +1,13 @@
-# Tailscale — contributes to the server role (optiplex).
+# Tailscale — contributes to the server (optiplex, rpi) and workstation
+# (laptop) roles.
 #
 # Joining the tailnet is a one-time manual step after the first switch:
 #   sudo tailscale up
 # then disable key expiry for the machine in the Tailscale admin console.
 # (An auth key from sops could automate this later via
 # services.tailscale.authKeyFile.)
-{
-  flake.modules.nixos.server =
+let
+  tailscale =
     { config, ... }:
     {
       services.tailscale = {
@@ -17,4 +18,8 @@
       # Trust traffic arriving over the tailnet (SSH etc. from your devices).
       networking.firewall.trustedInterfaces = [ config.services.tailscale.interfaceName ];
     };
+in
+{
+  flake.modules.nixos.server = tailscale;
+  flake.modules.nixos.workstation = tailscale;
 }

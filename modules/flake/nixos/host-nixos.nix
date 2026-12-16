@@ -5,7 +5,7 @@
 # import-tree from picking it up; explicitly imported below).
 {
   flake.modules.nixos.host-nixos =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       imports = [ ../../nixos/_hardware-configurations/nixos.nix ];
 
@@ -52,6 +52,22 @@
         bash
         zsh
         gnumake
+      ];
+
+      # SSH, reachable only over the tailnet (tailscale0 is a trusted
+      # interface; the port stays closed elsewhere), keys only. Lets the
+      # WSL machine reach this laptop (ssh, rex -S) for remote work.
+      services.openssh = {
+        enable = true;
+        openFirewall = false;
+        settings = {
+          PasswordAuthentication = false;
+          KbdInteractiveAuthentication = false;
+          PermitRootLogin = "no";
+        };
+      };
+      users.users.${config.my.user.name}.openssh.authorizedKeys.keys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH0fU7E/ZwcPfTm5uER8W3rR0HzPXSoDQOW17E+v+Tpf clausormann@wsl"
       ];
 
       # Identity and repo location on this host.

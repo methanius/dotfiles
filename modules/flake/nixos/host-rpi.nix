@@ -26,6 +26,17 @@
 
       networking.hostName = "raspberrypi";
 
+      # nixos-hardware's firmware module fills the SD image's FIRMWARE
+      # partition (replacing the stock aarch64 image's own setup); U-Boot must
+      # be asked for explicitly, or config.txt has no kernel and the Pi stops
+      # at the "kernel not found" LED code (7 blinks).
+      hardware.raspberry-pi.firmware.uboot.enable = true;
+      # Boot the mainline kernel with its own mainline device trees (FDTDIR in
+      # extlinux.conf), like the stock aarch64 image. nixos-hardware's default
+      # with U-Boot hands it the vendor DT, written for the downstream kernel;
+      # config.txt dtoverlays don't apply then (none needed headless).
+      boot.loader.generic-extlinux-compatible.useGenerationDeviceTree = true;
+
       # Mainline LTS kernel instead of nixos-hardware's downstream one: it is in
       # cache.nixos.org, the downstream kernel would compile under emulation.
       boot.kernelPackages = pkgs.linuxPackages;

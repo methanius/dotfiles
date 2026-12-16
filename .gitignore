@@ -1,3 +1,6 @@
 # This is garbage from the nix installation process
 install.sh
 result
+
+# direnv
+.direnv/

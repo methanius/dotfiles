@@ -41,6 +41,35 @@ local M = {
       },
     },
   },
+  nixd = {
+    settings = {
+      nixd = {
+        formatting = { command = { "nixfmt" } },
+      },
+    },
+    --- When the root is a flake, point nixd at its own nixpkgs and at the
+    --- options of its first NixOS / home-manager configuration, so option
+    --- completion and hover work in module files.
+    before_init = function(_, config)
+      local root = config.root_dir
+      if not root or vim.fn.filereadable(root .. "/flake.nix") == 0 then
+        return
+      end
+      local flake = ("(builtins.getFlake %q)"):format(root)
+      local first = function(attr)
+        return ("(builtins.head (builtins.attrValues %s.%s)).options"):format(flake, attr)
+      end
+      config.settings = vim.tbl_deep_extend("force", config.settings or {}, {
+        nixd = {
+          nixpkgs = { expr = ("import %s.inputs.nixpkgs { }"):format(flake) },
+          options = {
+            nixos = { expr = first("nixosConfigurations") },
+            ["home-manager"] = { expr = first("homeConfigurations") },
+          },
+        },
+      })
+    end,
+  },
   ruff = {
     cmd = uvx_cmd("ruff", "server"),
     filetypes = { "python" },

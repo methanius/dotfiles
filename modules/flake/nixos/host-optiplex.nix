@@ -69,6 +69,11 @@
         gnumake
       ];
 
+      my.homeLab = {
+        node = "optiplex";
+        link.interface = "eno2"; # direct cable to the rpi
+      };
+
       my.user.name = "normann";
       my.repoPath = "/home/normann/dotfiles";
       my.atuin.syncServer = "http://atuin.wibrand.dev";

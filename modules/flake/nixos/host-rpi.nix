@@ -110,6 +110,8 @@
         "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCgtSYff1TmB9HtxkoY5rXAfBo4DXuZ9I4vvzi7fnUB9cITnQB8KnWuahfdX13TY3Cn04Kke2AJXqx7mhZxcLGKXjGyB90GQ0sH3RqK89PG5wfBFlBvNt1eFa6AMP3zkbJpLQWp0NaKeeuccLoiEgiN+76kZZNabVjVEl+c9LbtTJzNgg3OiOnpoTKERwgkqjycWHchtKpNrGvI2RoJfnO4EpArGytu7a0iqw0eDTowX+Ni68Vray1BFyIzPftgCt4DTPIk2Qpeafg4ORvxrWilHogk69RGGC+z3o7TpF6vMypXLVhFhIMzfo733AaNVuS0mMiCZWrjZdTLyQY+Zpl/eMx0QRJMex023Dk9C8euTuFaVEPhwG5SvFzHvP1XJAgIp6TKJBDLPJ6cCQSzDwb4W8DRsT98gOi56kxu/52RQTV1SxSk2ywXFYiYKykJNC/yoC6jukYG+TzGfJ0b0xCyjADS0x7dHZz1bQD1vVLJsbloeR9bMSaRHCEpUSTuG58= claus@ClausNM--laptop"
         "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCteNdt588yfw40EGdvcYhaiAjLopYRkvicfambpObY4CI7iA101FoB6Sg+swSxBHbgpfvDQpdIS3lkvJBvGnNqxlCtKSIEys5d9lTillTDA5bf9pSwYoTfftgU+iACNTbRm4f2vincc93fH73dSmFH80IV0ngu65ZWZKYoh41Ql5T57V+OJQngZeJ5+tZetx6Y/d0NO73MDEM257lXTqObAXuKNnoGp0pojC8qQ7jMkvdZkYSwclAtRZQ7T+n0vXMyEIybWGIHsu3LxOzAAIurK09Bme6w8N9k7Kwmx5VAEKYPE4Revau1GmE8NTTeq97H8zIkA6IOSpq55HQqba1J7DntfZ0/B1GhPESQub2fia7lpAUWqTAWEY1g4r9S+dF/hsFfgcSdI7vGv20YBLUfqYNMjrwL4CVcx6c08XLjJulJFobrYGnmA/zXQucwfJueZYWv2x7AjXd8O8ull++dV3jGhyejca3m14FFzlyyg8xv2cRio8MUfCu4BSmcs00= root@ClausNM--laptop"
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH0fU7E/ZwcPfTm5uER8W3rR0HzPXSoDQOW17E+v+Tpf clausormann@MFT-GM0PXQBY"
+        # The optiplex, for moving home-lab state between the hosts.
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILw1JpnbAo5AfMJVMbvrpx61zVWyDkmgwz85T1fDQW9I normann@optiplex"
       ];
       # As on the Debian install: passwordless sudo, so remote
       # nixos-rebuild --target-host works without a password prompt.
@@ -120,6 +122,13 @@
         jujutsu
         raspberrypi-eeprom
       ];
+
+      my.homeLab = {
+        node = "rpi";
+        link.interface = "end0"; # direct cable to the optiplex
+        # Off until the cutover from the optiplex (started by hand then).
+        tunnel.enable = false;
+      };
 
       my.user.name = "claus";
       my.repoPath = "/home/claus/dotfiles";

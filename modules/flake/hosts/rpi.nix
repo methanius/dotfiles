@@ -26,6 +26,10 @@ in
         config.flake.modules.nixos.base
         config.flake.modules.nixos.server
         config.flake.modules.nixos.host-rpi
+        # Its share of the home-lab (see placement in nixos/home-lab.nix);
+        # the scrapers move between hosts with this line.
+        config.flake.modules.nixos.home-lab
+        config.flake.modules.nixos.manga-scrapers
 
         inputs.home-manager.nixosModules.home-manager
         (

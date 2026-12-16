@@ -1,30 +1,71 @@
-# Home-lab stack: the services that ran from ~/home-lab/compose.yaml on the
-# rpi, as declarative Docker containers (virtualisation.oci-containers).
+# Home-lab stack, spread over the home-lab hosts (optiplex, rpi), as
+# declarative Docker containers (virtualisation.oci-containers).
 #
 #   Cloudflare tunnel ──▶ traefik ──▶ landing-page (wibrand.dev)
 #                                 ├──▶ ntfy        (ntfy.wibrand.dev)
 #                                 └──▶ atuin ──▶ db (atuin.wibrand.dev)
 #
+# Every home-lab host imports this module and sets `my.homeLab.node`; the
+# `placement` table below decides which host runs which part. The hosts are
+# joined by a direct ethernet cable (`links` below): each web service is
+# published on its host's cable address only, and traefik, wherever it runs,
+# reaches every service there. So traffic between the parts never crosses the
+# LAN or the internet, and nothing but traefik is exposed.
+#
 # The tunnel's ingress rules live in the Cloudflare dashboard and point at
-# http://traefik, so traefik keeps that name on the home-lab network.
+# http://traefik, so traefik keeps that name on its host's docker network.
+# Secrets come from secrets/home-lab.yaml, encrypted to every home-lab host.
 #
-# Host-agnostic on purpose: a host opts in by importing
-# `config.flake.modules.nixos.home-lab`, and moving the stack is moving that
-# import (plus the data under my.homeLab.dataDir, see "Moving hosts" below).
-# Secrets come from secrets/home-lab.yaml, encrypted to every candidate host.
-#
-# Moving hosts (old → new), downtime is roughly the length of step 3:
-#   1. Deploy the new host with `my.homeLab.tunnel.enable = false`: the stack
-#      starts without taking any Cloudflare traffic.
-#   2. Stop the old stack (on NixOS: drop the import, or set autoStart off).
-#   3. Copy the state: `pg_dumpall` from the old db into the new one, and
-#      ntfy's *.db files into <dataDir>/ntfy (with ntfy stopped).
-#   4. Enable the tunnel on the new host and switch.
+# Moving a part to the other host (downtime is roughly the length of step 3):
+#   1. Change its host in `placement`, and deploy the receiving host.
+#      Moving the ingress: deploy it with `my.homeLab.tunnel.enable = false`
+#      first, so it takes no Cloudflare traffic before it is ready.
+#   2. Stop the part on the old host (`systemctl stop docker-home-lab-<name>`).
+#   3. Copy its state: `pg_dumpall` from the old db into the new one for
+#      atuin; ntfy's *.db files into <dataDir>/ntfy (ntfy stopped) for ntfy.
+#   4. Deploy the old host (it drops the part); for the ingress, enable the
+#      tunnel on the new host first.
+let
+  # Which host runs which part of the stack.
+  placement = {
+    ingress = "rpi"; # cloudflared tunnel + traefik
+    atuin = "rpi"; # atuin sync server + its postgres
+    ntfy = "optiplex";
+    landing-page = "optiplex";
+  };
+
+  # The direct cable between the hosts: each host's address on it.
+  links = {
+    optiplex = "10.42.0.1";
+    rpi = "10.42.0.2";
+  };
+
+  # Web services traefik routes to: public name, and the port each is
+  # published on, on its host's cable address.
+  web = {
+    landing-page = {
+      domain = "wibrand.dev";
+      port = 8081;
+      containerPort = 80;
+    };
+    ntfy = {
+      domain = "ntfy.wibrand.dev";
+      port = 8082;
+      containerPort = 80;
+    };
+    atuin = {
+      domain = "atuin.wibrand.dev";
+      port = 8888;
+      containerPort = 8888;
+    };
+  };
+in
 {
   flake.modules.nixos.home-lab =
     {
       config,
       lib,
+      pkgs,
       ...
     }:
     let
@@ -32,61 +73,77 @@
       s = config.sops.placeholder;
       tpl = config.sops.templates;
       network = "home-lab";
+      here = part: placement.${part} == cfg.node;
+      address = links.${cfg.node};
 
-      # Every container joins the shared network under a stable DNS alias.
+      # Every container joins the host's shared network under a stable alias.
       onNetwork = alias: [
         "--network=${network}"
         "--network-alias=${alias}"
       ];
 
-      containers = {
-        home-lab-traefik = {
-          image = "traefik:v3.6.1";
-          cmd = [
-            "--log.level=DEBUG"
-            "--log.format=json"
-            "--providers.docker=true"
-            "--providers.docker.exposedbydefault=false"
-            "--providers.docker.network=${network}"
-            "--entryPoints.web.address=:80"
-          ];
-          volumes = [ "/var/run/docker.sock:/var/run/docker.sock:ro" ];
-          ports = [ "80:80" ];
-          extraOptions = onNetwork "traefik";
+      # Publish a web service on this host's cable address only.
+      publish = name: [ "${address}:${toString web.${name}.port}:${toString web.${name}.containerPort}" ];
+
+      # traefik's routes: every web service, at its host's cable address.
+      traefikRoutes = pkgs.writeText "traefik-home-lab.yml" (
+        builtins.toJSON {
+          http = {
+            routers = lib.mapAttrs (name: w: {
+              rule = "Host(`${w.domain}`)";
+              entryPoints = [ "web" ];
+              service = name;
+            }) web;
+            services = lib.mapAttrs (name: w: {
+              loadBalancer.servers = [ { url = "http://${links.${placement.${name}}}:${toString w.port}"; } ];
+            }) web;
+          };
+        }
+      );
+
+      # Containers by the part of the stack they belong to.
+      parts = {
+        ingress = {
+          home-lab-traefik = {
+            image = "traefik:v3.6.1";
+            cmd = [
+              "--log.level=DEBUG"
+              "--log.format=json"
+              "--providers.file.filename=/etc/traefik/home-lab.yml"
+              "--entryPoints.web.address=:80"
+            ];
+            volumes = [ "${traefikRoutes}:/etc/traefik/home-lab.yml:ro" ];
+            ports = [ "80:80" ];
+            extraOptions = onNetwork "traefik";
+          };
+
+          home-lab-tunnel = {
+            image = "cloudflare/cloudflared:latest";
+            autoStart = cfg.tunnel.enable;
+            # Token comes from TUNNEL_TOKEN, so it never shows in `ps` or the unit.
+            cmd = [
+              "tunnel"
+              "--no-autoupdate"
+              "run"
+            ];
+            environmentFiles = [ tpl."home-lab/tunnel.env".path ];
+            dependsOn = [ "home-lab-traefik" ];
+            extraOptions = onNetwork "tunnel";
+          };
         };
 
-        home-lab-tunnel = {
-          image = "cloudflare/cloudflared:latest";
-          autoStart = cfg.tunnel.enable;
-          # Token comes from TUNNEL_TOKEN, so it never shows in `ps` or the unit.
-          cmd = [
-            "tunnel"
-            "--no-autoupdate"
-            "run"
-          ];
-          environmentFiles = [ tpl."home-lab/tunnel.env".path ];
-          labels."traefik.enable" = "false";
-          dependsOn = [ "home-lab-traefik" ];
-          extraOptions = onNetwork "tunnel";
-        };
-
-        home-lab-landing-page = {
+        landing-page.home-lab-landing-page = {
           image = "ghcr.io/methanius/landing-page/landing-page:latest";
           login = {
             registry = "ghcr.io";
             username = "methanius";
             passwordFile = config.sops.secrets.ghcr_token.path;
           };
-          labels = {
-            "traefik.enable" = "true";
-            "traefik.http.routers.landing-page.rule" = "Host(`wibrand.dev`)";
-            "traefik.http.routers.landing-page.entrypoints" = "web";
-            "traefik.http.services.landing-page.loadbalancer.server.port" = "80";
-          };
+          ports = publish "landing-page";
           extraOptions = onNetwork "landing-page";
         };
 
-        home-lab-ntfy = {
+        ntfy.home-lab-ntfy = {
           image = "binwiederhier/ntfy";
           cmd = [ "serve" ];
           volumes = [ "${cfg.dataDir}/ntfy:/var/lib/ntfy" ];
@@ -100,12 +157,7 @@
             NTFY_BASE_URL = "https://ntfy.wibrand.dev";
           };
           environmentFiles = [ tpl."home-lab/ntfy.env".path ];
-          labels = {
-            "traefik.enable" = "true";
-            "traefik.http.routers.ntfy.rule" = "Host(`ntfy.wibrand.dev`)";
-            "traefik.http.routers.ntfy.entrypoints" = "web";
-            "traefik.http.services.ntfy.loadbalancer.server.port" = "80";
-          };
+          ports = publish "ntfy";
           extraOptions = onNetwork "ntfy" ++ [
             ''--health-cmd=wget -q --tries=1 http://127.0.0.1:80/v1/health -O - | grep -Eo '"healthy"\s*:\s*true' || exit 1''
             "--health-interval=60s"
@@ -115,37 +167,56 @@
           ];
         };
 
-        home-lab-db = {
-          image = "postgres:18";
-          # Don't remove: atuin's history lives here.
-          volumes = [ "${cfg.dataDir}/postgres:/var/lib/postgresql" ];
-          environmentFiles = [ tpl."home-lab/db.env".path ];
-          extraOptions = onNetwork "db";
-        };
+        atuin = {
+          home-lab-db = {
+            image = "postgres:18";
+            # Don't remove: atuin's history lives here.
+            volumes = [ "${cfg.dataDir}/postgres:/var/lib/postgresql" ];
+            environmentFiles = [ tpl."home-lab/db.env".path ];
+            extraOptions = onNetwork "db";
+          };
 
-        home-lab-atuin = {
-          image = "ghcr.io/atuinsh/atuin:18.24.2-1";
-          cmd = [ "start" ];
-          volumes = [ "${cfg.dataDir}/atuin-config:/config" ];
-          environment = {
-            ATUIN_HOST = "0.0.0.0";
-            ATUIN_OPEN_REGISTRATION = "true";
-            RUST_LOG = "info,atuin_server=debug";
+          home-lab-atuin = {
+            image = "ghcr.io/atuinsh/atuin:18.24.2-1";
+            cmd = [ "start" ];
+            volumes = [ "${cfg.dataDir}/atuin-config:/config" ];
+            environment = {
+              ATUIN_HOST = "0.0.0.0";
+              ATUIN_OPEN_REGISTRATION = "true";
+              RUST_LOG = "info,atuin_server=debug";
+            };
+            environmentFiles = [ tpl."home-lab/atuin.env".path ];
+            dependsOn = [ "home-lab-db" ];
+            ports = publish "atuin";
+            extraOptions = onNetwork "atuin";
           };
-          environmentFiles = [ tpl."home-lab/atuin.env".path ];
-          dependsOn = [ "home-lab-db" ];
-          labels = {
-            "traefik.enable" = "true";
-            "traefik.http.routers.atuin.rule" = "Host(`atuin.wibrand.dev`)";
-            "traefik.http.routers.atuin.entrypoints" = "web";
-            "traefik.http.services.atuin.loadbalancer.server.port" = "8888";
-          };
-          extraOptions = onNetwork "atuin";
         };
+      };
+
+      containers = lib.mergeAttrsList (lib.attrValues (lib.filterAttrs (part: _: here part) parts));
+
+      # State directories, by part.
+      dirs = {
+        ntfy = [ "d ${cfg.dataDir}/ntfy 0750 root root -" ];
+        # The images drop root: postgres runs as 999, atuin as 1000.
+        atuin = [
+          "d ${cfg.dataDir}/postgres 0700 999 999 -"
+          "d ${cfg.dataDir}/atuin-config 0755 1000 1000 -"
+        ];
       };
     in
     {
       options.my.homeLab = {
+        node = lib.mkOption {
+          type = lib.types.enum (lib.attrNames links);
+          description = "Which home-lab host this is: picks its parts from the placement table.";
+        };
+
+        link.interface = lib.mkOption {
+          type = lib.types.str;
+          description = "Network interface of the direct cable to the other home-lab host.";
+        };
+
         dataDir = lib.mkOption {
           type = lib.types.str;
           default = "/var/lib/home-lab";
@@ -162,14 +233,26 @@
           type = lib.types.bool;
           default = true;
           description = ''
-            Run the Cloudflare tunnel connector, i.e. take the public traffic.
-            Two hosts running it at once share the traffic between them, so keep
-            it off on a host that is being brought up next to the live one.
+            Run the Cloudflare tunnel connector on the ingress host, i.e. take
+            the public traffic. Two connectors at once share the traffic between
+            them, so keep it off on an ingress host that is being brought up
+            next to the live one.
           '';
         };
       };
 
       config = {
+        # The cable: a fixed address, set at boot whether or not the cable is
+        # plugged in, so containers can always publish on it. NetworkManager
+        # keeps its hands off.
+        networking.networkmanager.unmanaged = [ cfg.link.interface ];
+        networking.interfaces.${cfg.link.interface}.ipv4.addresses = [
+          {
+            inherit address;
+            prefixLength = 24;
+          }
+        ];
+
         virtualisation.docker = {
           enable = true;
           autoPrune.enable = true;
@@ -213,11 +296,8 @@
 
         systemd.tmpfiles.rules = [
           "d ${cfg.dataDir} 0750 root root -"
-          # The images drop root: postgres runs as 999, atuin as 1000.
-          "d ${cfg.dataDir}/postgres 0700 999 999 -"
-          "d ${cfg.dataDir}/ntfy 0750 root root -"
-          "d ${cfg.dataDir}/atuin-config 0755 1000 1000 -"
-        ];
+        ]
+        ++ lib.concatLists (lib.attrValues (lib.filterAttrs (part: _: here part) dirs));
 
         virtualisation.oci-containers.containers = containers;
 
@@ -237,12 +317,17 @@
             '';
           };
         }
-        # Every container needs the network to exist before `docker run`.
+        # Every container needs the network, and the cable address it
+        # publishes on, before `docker run`.
         // lib.mapAttrs' (
           name: _:
           lib.nameValuePair "docker-${name}" {
-            after = [ "docker-network-home-lab.service" ];
+            after = [
+              "docker-network-home-lab.service"
+              "network-addresses-${cfg.link.interface}.service"
+            ];
             requires = [ "docker-network-home-lab.service" ];
+            wants = [ "network-addresses-${cfg.link.interface}.service" ];
           }
         ) containers;
       };

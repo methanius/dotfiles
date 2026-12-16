@@ -80,7 +80,6 @@
           };
         };
       };
-      networking.wireless.enable = lib.mkForce false; # NetworkManager instead
       sops.secrets = lib.genAttrs [ "wifi_ssid" "wifi_psk" ] (_: {
         sopsFile = ../../../secrets/rpi.yaml;
       });

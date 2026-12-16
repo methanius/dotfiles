@@ -1,6 +1,7 @@
-# Dev tools (rust/go/node/perl/uv/zig/jujutsu/gh/etc.) — base role.
+# Dev tools (rust/go/node/perl/uv/zig/jujutsu/gh/etc.) — dev role, imported by
+# every interactive host. Headless servers (rpi) leave it out.
 {
-  flake.modules.homeManager.base =
+  flake.modules.homeManager.dev =
     { pkgs, ... }:
     {
       home.packages = [

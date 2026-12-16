@@ -14,6 +14,7 @@ let
   # them to home-manager.users.<user>.imports without trying to read
   # `config.flake.*` from inside a NixOS module (different scope).
   hmBase = config.flake.modules.homeManager.base;
+  hmDev = config.flake.modules.homeManager.dev;
   hmWorkstationUser = config.flake.modules.homeManager.workstation-user;
   hmBrowser = config.flake.modules.homeManager.browser;
 in
@@ -45,6 +46,7 @@ in
               backupFileExtension = "hm-backup";
               users.${config.my.user.name}.imports = [
                 hmBase
+                hmDev
                 hmWorkstationUser
                 hmBrowser
                 {

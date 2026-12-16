@@ -1,7 +1,7 @@
 # Standalone Home-Manager configuration for the WSL host.
 #
 # Single source of truth for "who runs HM on WSL". The actual content lives
-# in role/host modules under flake.modules.homeManager.{base,
+# in role/host modules under flake.modules.homeManager.{base, dev,
 # editor, keyring, host-wsl} and is composed here.
 {
   config,
@@ -16,6 +16,7 @@
       inherit pkgs;
       modules = [
         config.flake.modules.homeManager.base
+        config.flake.modules.homeManager.dev
         config.flake.modules.homeManager.editor
         config.flake.modules.homeManager.keyring
         config.flake.modules.homeManager.host-wsl

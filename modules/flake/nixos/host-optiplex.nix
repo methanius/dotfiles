@@ -86,6 +86,9 @@
         bash-language-server
       ];
 
+      # Build aarch64 (the rpi's system and SD image) under qemu emulation.
+      boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+
       # Installed from the NixOS 26.11 ISO.
       system.stateVersion = "26.11";
     };

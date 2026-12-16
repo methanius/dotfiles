@@ -15,6 +15,7 @@
 let
   hasHardware = builtins.pathExists ../../nixos/_hardware-configurations/optiplex.nix;
   hmBase = config.flake.modules.homeManager.base;
+  hmDev = config.flake.modules.homeManager.dev;
   hmEditor = config.flake.modules.homeManager.editor;
 in
 {
@@ -43,6 +44,7 @@ in
                 backupFileExtension = "hm-backup";
                 users.${config.my.user.name}.imports = [
                   hmBase
+                  hmDev
                   hmEditor
                   {
                     my.repoPath = config.my.repoPath;

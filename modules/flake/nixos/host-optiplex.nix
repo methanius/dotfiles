@@ -49,6 +49,30 @@
         }
       ];
 
+      # Seagate Backup+ Hub 6 TB on USB: single-disk ZFS pool "tank" (photos,
+      # immich later). Not in fileSystems, so boot doesn't wait or fail when
+      # the drive is unplugged; zfs-import-tank imports it and zfs-mount
+      # mounts its datasets at their mountpoint properties (/tank/...).
+      # hostId is recorded in the pool on creation: never change it.
+      boot.supportedFilesystems = [ "zfs" ];
+      boot.zfs.extraPools = [ "tank" ];
+      networking.hostId = "604d5900";
+      # One disk can't self-heal, but a scrub finds rotten blocks so the file
+      # can be restored from backup.
+      services.zfs.autoScrub = {
+        enable = true;
+        interval = "monthly";
+      };
+      # Snapshots of every dataset (opt out with com.sun:auto-snapshot=false).
+      services.zfs.autoSnapshot = {
+        enable = true;
+        frequent = 0;
+        hourly = 24;
+        daily = 14;
+        weekly = 8;
+        monthly = 12;
+      };
+
       # Headless: manage over SSH with keys only.
       services.openssh = {
         enable = true;

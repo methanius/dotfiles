@@ -4,3 +4,6 @@ result
 
 # direnv
 .direnv/
+
+# nix-direnv cache
+.direnv/

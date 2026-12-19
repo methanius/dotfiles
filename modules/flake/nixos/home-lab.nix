@@ -3,7 +3,9 @@
 #
 #   Cloudflare tunnel ──▶ traefik ──▶ landing-page (wibrand.dev)
 #                                 ├──▶ ntfy        (ntfy.wibrand.dev)
-#                                 └──▶ atuin ──▶ db (atuin.wibrand.dev)
+#                                 ├──▶ atuin ──▶ db (atuin.wibrand.dev)
+#                                 └──▶ immich      (immich.wibrand.dev; native
+#                                                   service, nixos/immich.nix)
 #
 # Every home-lab host imports this module and sets `my.homeLab.node`; the
 # `placement` table below decides which host runs which part. The hosts are
@@ -33,6 +35,9 @@ let
     atuin = "rpi"; # atuin sync server + its postgres
     ntfy = "optiplex";
     landing-page = "optiplex";
+    # Not a container: nixos/immich.nix, imported by the optiplex only (its
+    # media are on the optiplex's ZFS pool). Here just for traefik's route.
+    immich = "optiplex";
   };
 
   # The direct cable between the hosts: each host's address on it.
@@ -58,6 +63,14 @@ let
       domain = "atuin.wibrand.dev";
       port = 8888;
       containerPort = 8888;
+    };
+    # A native service: listens on the host itself, so traefik always goes
+    # through the cable address (if traefik ever shares its host, also allow
+    # the docker bridge in that host's firewall).
+    immich = {
+      domain = "immich.wibrand.dev";
+      port = 2283;
+      native = true;
     };
   };
 in
@@ -91,7 +104,7 @@ in
       # firewall), on the other host at that host's cable address.
       upstream =
         name: w:
-        if here name then
+        if here name && !(w.native or false) then
           "http://${name}:${toString w.containerPort}"
         else
           "http://${links.${placement.${name}}}:${toString w.port}";
@@ -122,6 +135,8 @@ in
               "--log.format=json"
               "--providers.file.filename=/etc/traefik/home-lab.yml"
               "--entryPoints.web.address=:80"
+              # Default 60 s cuts off slow uploads (immich over mobile data).
+              "--entryPoints.web.transport.respondingTimeouts.readTimeout=10m"
             ];
             volumes = [ "${traefikRoutes}:/etc/traefik/home-lab.yml:ro" ];
             ports = [ "80:80" ];

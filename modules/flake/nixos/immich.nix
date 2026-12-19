@@ -9,9 +9,9 @@
 #   - https://immich.wibrand.dev: Cloudflare tunnel → traefik on the ingress
 #     host → this host's cable address (route in nixos/home-lab.nix). Cloudflare
 #     refuses request bodies over 100 MB, so big videos can't be uploaded here.
-#   - http://optiplex:2283 over Tailscale (trusted interface): no upload
-#     limit. Point the phone app at this.
-# Nothing is opened on the LAN.
+#   - http://192.168.1.83:2283 on the home Wi-Fi, and http://optiplex:2283
+#     over Tailscale: no upload limit. The phone app switches to the LAN
+#     address on the home network.
 {
   flake.modules.nixos.immich =
     {
@@ -48,6 +48,9 @@
 
       # traefik (on the rpi) reaches immich over the cable.
       networking.firewall.interfaces.${config.my.homeLab.link.interface}.allowedTCPPorts = [ port ];
+      # Home Wi-Fi: phones upload directly at home (no Cloudflare 100 MB cap).
+      # The router reserves 192.168.1.83 for this card (MAC 4c:1d:96:f9:12:c6).
+      networking.firewall.interfaces.wlo1.allowedTCPPorts = [ port ];
 
       # Never start on an unmounted /tank/photos (USB drive missing, pool not
       # imported): immich would fill the root fs's empty directory instead.

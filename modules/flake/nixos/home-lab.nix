@@ -276,6 +276,7 @@ in
               "cloudflared_tunnel_token"
               "ntfy_auth_users"
               "ntfy_auth_access"
+              "ntfy_zed_token"
               "atuin_db_name"
               "atuin_db_username"
               "atuin_db_password"
@@ -291,10 +292,16 @@ in
           "home-lab/tunnel.env".content = ''
             TUNNEL_TOKEN=${s.cloudflared_tunnel_token}
           '';
-          "home-lab/ntfy.env".content = ''
-            NTFY_AUTH_USERS=${s.ntfy_auth_users}
-            NTFY_AUTH_ACCESS=${s.ntfy_auth_access}
-          '';
+          "home-lab/ntfy.env" = {
+            content = ''
+              NTFY_AUTH_USERS=${s.ntfy_auth_users}
+              NTFY_AUTH_ACCESS=${s.ntfy_auth_access}
+              NTFY_AUTH_TOKENS=zfs-writer:${s.ntfy_zed_token}:zed
+            '';
+            # docker reads --env-file only at start: pick up changed users,
+            # ACLs and tokens on switch.
+            restartUnits = lib.optional (here "ntfy") "docker-home-lab-ntfy.service";
+          };
           "home-lab/db.env".content = ''
             POSTGRES_USER=${s.atuin_db_username}
             POSTGRES_PASSWORD=${s.atuin_db_password}

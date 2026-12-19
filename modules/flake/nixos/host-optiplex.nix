@@ -73,6 +73,21 @@
         monthly = 12;
       };
 
+      # ZED (ZFS event daemon) pushes pool errors, faults and scrub results to
+      # ntfy topic optiplex_zfs as the write-only user zfs-writer (token in
+      # secrets/home-lab.yaml, also given to ntfy by nixos/home-lab.nix).
+      # zed.rc is sourced by every zedlet as root, so the token is read from
+      # the sops file at send time instead of landing in the Nix store.
+      services.zfs.zed.settings = {
+        # ntfy runs on this host (placement in nixos/home-lab.nix), published
+        # on the cable address: no dependency on the tunnel or internet.
+        ZED_NTFY_URL = "http://10.42.0.1:8082";
+        ZED_NTFY_TOPIC = "optiplex_zfs";
+        ZED_NTFY_ACCESS_TOKEN = "$(cat ${config.sops.secrets.ntfy_zed_token.path})";
+        # Also notify after healthy scrubs: a monthly sign that alerts work.
+        ZED_NOTIFY_VERBOSE = true;
+      };
+
       # Headless: manage over SSH with keys only.
       services.openssh = {
         enable = true;

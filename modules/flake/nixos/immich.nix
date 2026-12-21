@@ -9,7 +9,7 @@
 #   - https://immich.wibrand.dev: Cloudflare tunnel → traefik on the ingress
 #     host → this host's cable address (route in nixos/home-lab.nix). Cloudflare
 #     refuses request bodies over 100 MB, so big videos can't be uploaded here.
-#   - http://192.168.1.83:2283 on the home Wi-Fi, and http://optiplex:2283
+#   - http://192.168.1.10:2283 on the home Wi-Fi, and http://optiplex:2283
 #     over Tailscale: no upload limit. The phone app switches to the LAN
 #     address on the home network.
 {
@@ -49,7 +49,10 @@
       # traefik (on the rpi) reaches immich over the cable.
       networking.firewall.interfaces.${config.my.homeLab.link.interface}.allowedTCPPorts = [ port ];
       # Home Wi-Fi: phones upload directly at home (no Cloudflare 100 MB cap).
-      # The router reserves 192.168.1.83 for this card (MAC 4c:1d:96:f9:12:c6).
+      # Fixed address 192.168.1.10 (below the ISP-locked Beacon's DHCP pool
+      # .64-.253), added next to the DHCP one in the Wi-Fi's NetworkManager
+      # profile by hand (not managed by Nix):
+      #   nmcli connection modify <wifi> +ipv4.addresses 192.168.1.10/24
       networking.firewall.interfaces.wlo1.allowedTCPPorts = [ port ];
 
       # Never start on an unmounted /tank/photos (USB drive missing, pool not

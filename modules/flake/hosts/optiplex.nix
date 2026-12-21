@@ -32,6 +32,7 @@ in
           config.flake.modules.nixos.host-optiplex
           # Not movable: its media are on this host's ZFS pool.
           config.flake.modules.nixos.immich
+          config.flake.modules.nixos.immich-backup
           # Its share of the home-lab (see placement in nixos/home-lab.nix).
           config.flake.modules.nixos.home-lab
 

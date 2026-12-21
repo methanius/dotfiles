@@ -63,7 +63,10 @@
         enable = true;
         interval = "monthly";
       };
-      # Snapshots of every dataset (opt out with com.sun:auto-snapshot=false).
+      # Snapshots of the datasets whose com.sun:auto-snapshot is true: set on
+      # tank below, so every dataset inherits it (opt one out with
+      # com.sun:auto-snapshot=false). Without the property, the timers run but
+      # snapshot nothing (as until 2026-12-21).
       services.zfs.autoSnapshot = {
         enable = true;
         frequent = 0;
@@ -71,6 +74,17 @@
         daily = 14;
         weekly = 8;
         monthly = 12;
+      };
+
+      systemd.services.zfs-auto-snapshot-property = {
+        description = "Opt pool tank into zfs-auto-snapshot";
+        wantedBy = [ "zfs-mount.service" ];
+        after = [ "zfs-import-tank.service" ];
+        requires = [ "zfs-import-tank.service" ];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${config.boot.zfs.package}/bin/zfs set com.sun:auto-snapshot=true tank";
+        };
       };
 
       # ZED (ZFS event daemon) pushes pool errors, faults and scrub results to
